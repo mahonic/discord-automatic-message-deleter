@@ -18,6 +18,15 @@ impl EventHandler for Handler {
     // case you have for this.
     async fn cache_ready(&self, ctx: Context, _guilds: Vec<GuildId>) {
         println!("Cache built successfully!");
+        println!("Present on following guilds");
+        for guild_id in _guilds {
+            let guild = guild_id.to_guild_cached(&ctx.cache);
+            if let Some(guild) = guild {
+                println!("Guild: {} {}", guild_id, guild.name);
+            } else {
+                println!("Guild: {}", guild_id);
+            }
+        }
 
         // It's safe to clone Context, but Arc is cheaper for this use case.
         // Untested claim, just theoretically. :P

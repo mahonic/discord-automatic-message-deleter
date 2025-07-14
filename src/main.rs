@@ -9,15 +9,35 @@ use poise::serenity_prelude as serenity;
 use std::env;
 use std::sync::atomic::AtomicBool;
 
-#[tokio::main]
-async fn main() {
+const LOCAL_ENV: &str = "local";
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let environment = env::var("ENV").unwrap_or(LOCAL_ENV.into());
+    if environment == LOCAL_ENV {
+        dotenvy::dotenv().expect("Failed to load .env file");
+    }
+
+    tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()?
+        .block_on(async {
+            main_inner().await;
+        });
+
+    Ok(())
+}
+
+// #[tokio::main]
+async fn main_inner() {
     let token = env::var("DISCORD_TOKEN").expect("Expected DISCORD_TOKEN in the environment");
     let loop_time = env::var("LOOP_TIME_SECONDS")
         .expect("Expected LOOP_TIME_SECONDS in the environment")
         .parse::<u64>()
         .expect("Expected LOOP_TIME_SECONDS to be an integer");
+    let environment = env::var("ENV").unwrap_or(LOCAL_ENV.into());
+
     // FYI if GUILDS intent is removed, then hanlder's cache_ready function won't ever trigger
-    let intents = serenity::GatewayIntents::GUILD_MESSAGES | serenity::GatewayIntents::GUILDS; 
+    let intents = serenity::GatewayIntents::GUILD_MESSAGES | serenity::GatewayIntents::GUILDS;
 
     let framework = poise::Framework::builder()
         .options(poise::FrameworkOptions {
@@ -39,7 +59,11 @@ async fn main() {
                     .await
                     .expect("Failed to register commands in a guild");
                 }
-                // poise::builtins::register_globally(ctx, &framework.options().commands).await?;
+                if environment != LOCAL_ENV {
+                    poise::builtins::register_globally(ctx, &framework.options().commands)
+                        .await
+                        .expect("Failed to register commands in a guild");
+                }
                 Ok(commands::Data {})
             })
         })

@@ -18,6 +18,7 @@ services:
       - postgres
     env_file:
       - .env
+      - .env.local
     volumes:
 #      - "./cargo-db-cache:/usr/local/cargo/git/db"
 #      - "./cargo-registry-cache:/usr/local/cargo/registry/"

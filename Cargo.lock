@@ -437,6 +437,7 @@ name = "discord-automatic-message-deleter"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "dotenvy",
  "poise",
  "serenity",
  "sqlx",
