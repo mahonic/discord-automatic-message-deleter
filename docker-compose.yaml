@@ -8,6 +8,7 @@ services:
       - postgres
     env_file:
       - .env
+      - .env.local
     restart: unless-stopped
   dev:
     build:
@@ -18,8 +19,8 @@ services:
     env_file:
       - .env
     volumes:
-      - "./cargo-db-cache:/usr/local/cargo/git/db"
-      - "./cargo-registry-cache:/usr/local/cargo/registry/"
+#      - "./cargo-db-cache:/usr/local/cargo/git/db"
+#      - "./cargo-registry-cache:/usr/local/cargo/registry/"
       - "./migrations:/app/migrations"
     restart: no
   postgres:
@@ -28,8 +29,8 @@ services:
     shm_size: 128mb
     env_file:
       - .env
-#    ports:
-#      - "127.0.0.1:5432:5432"
+    ports:
+      - "127.0.0.1:5432:5432"
     volumes:
       - "./db_data:/var/lib/postgresql/data"
 

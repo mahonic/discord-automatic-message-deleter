@@ -4,3 +4,4 @@
 cargo-db-cache
 cargo-registry-cache
 .DS_Store
+.env.local
