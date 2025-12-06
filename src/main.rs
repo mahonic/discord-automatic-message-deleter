@@ -3,11 +3,13 @@ mod deps;
 mod handler;
 mod message_deletion;
 mod persistence;
+mod user_list_scan;
 
 use chrono::TimeDelta;
 use poise::serenity_prelude as serenity;
 use std::env;
 use std::sync::atomic::AtomicBool;
+use crate::handler::UserListScanConfig;
 
 const LOCAL_ENV: &str = "local";
 
@@ -73,6 +75,7 @@ async fn main_inner() {
         .event_handler(handler::Handler {
             is_loop_running: AtomicBool::new(false),
             loop_period: TimeDelta::seconds(loop_time as i64),
+            user_list_scan_config: Some(UserListScanConfig {enabled: true, scan_period: TimeDelta::seconds(10)})
         })
         .framework(framework)
         .await
